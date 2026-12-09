@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.holiday.outputs.skip == 'false'
         with:
-          node-version: 20
+          node-version: 24
 
       - run: npm install
         if: steps.holiday.outputs.skip == 'false'
