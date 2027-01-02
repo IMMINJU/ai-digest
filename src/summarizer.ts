@@ -11,8 +11,10 @@ export async function summarize(articles: Article[]): Promise<string> {
     .join("\n");
 
   const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 2000,
+    model: "claude-sonnet-5-6",
+    // thinking 토큰도 이 한도에 포함되므로 넉넉하게 잡는다
+    max_tokens: 16000,
+    output_config: { effort: "low" },
     messages: [
       {
         role: "user",
@@ -23,6 +25,7 @@ export async function summarize(articles: Article[]): Promise<string> {
 - 비슷한 주제끼리 묶어서 3~5개 카테고리로 분류
 - 각 글을 1줄로 요약 (원문 링크 포함)
 - 전체적인 오늘의 트렌드를 2~3문장으로 서두에 작성
+- 정리 기준, 제외한 글, 요약 방식에 대한 설명은 쓰지 말고 마지막 글에서 끝내기
 
 포맷 규칙 (Google Chat 전용 — 반드시 지켜주세요):
 - 마크다운(#, ##, **, [], - 등)은 절대 사용하지 마세요
@@ -38,6 +41,16 @@ ${input}`,
     ],
   });
 
-  const block = message.content[0];
-  return block.type === "text" ? block.text : "요약 생성 실패";
+  if (message.stop_reason !== "end_turn") {
+    throw new Error(`요약이 정상 종료되지 않음 (stop_reason: ${message.stop_reason})`);
+  }
+
+  // thinking 블록이 먼저 올 수 있으므로 text 블록만 모은다
+  const text = message.content
+    .flatMap((block) => (block.type === "text" ? [block.text] : []))
+    .join("")
+    .trim();
+  if (!text) throw new Error("요약 응답에 텍스트가 없음");
+
+  return text;
 }

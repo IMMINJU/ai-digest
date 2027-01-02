@@ -1,5 +1,4 @@
 import { fetchHackerNews } from "./sources/hackernews.js";
-import { fetchReddit } from "./sources/reddit.js";
 import { fetchProductHunt } from "./sources/producthunt.js";
 import { fetchGeekNews } from "./sources/geeknews.js";
 import { summarize } from "./summarizer.js";
@@ -12,26 +11,28 @@ async function main() {
 
   const results = await Promise.allSettled([
     fetchHackerNews(),
-    fetchReddit(),
     fetchProductHunt(),
     fetchGeekNews(),
   ]);
 
   const extract = <T>(r: PromiseSettledResult<T[]>, name: string): T[] => {
-    if (r.status === "fulfilled") return r.value;
+    if (r.status === "fulfilled") {
+      // 소스가 막혀도 에러 없이 0건으로 끝날 수 있어 로그에 남긴다
+      if (r.value.length === 0) console.warn(`⚠️ ${name}: 수집 0건`);
+      return r.value;
+    }
     console.warn(`⚠️ ${name} failed:`, (r.reason as Error).message);
     return [];
   };
 
-  const [hn, reddit, ph, gn] = [
+  const [hn, ph, gn] = [
     extract(results[0], "HackerNews"),
-    extract(results[1], "Reddit"),
-    extract(results[2], "ProductHunt"),
-    extract(results[3], "GeekNews"),
+    extract(results[1], "ProductHunt"),
+    extract(results[2], "GeekNews"),
   ];
 
-  const all = [...hn, ...reddit, ...ph, ...gn];
-  console.log(`  HN: ${hn.length}, Reddit: ${reddit.length}, PH: ${ph.length}, GeekNews: ${gn.length} → Total: ${all.length}`);
+  const all = [...hn, ...ph, ...gn];
+  console.log(`  HN: ${hn.length}, PH: ${ph.length}, GeekNews: ${gn.length} → Total: ${all.length}`);
 
   if (all.length === 0) {
     console.log("No articles found. Skipping.");
