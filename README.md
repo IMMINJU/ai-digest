@@ -7,6 +7,11 @@ AI 관련 뉴스를 자동 수집하고, Claude로 요약해서 매일 아침 Go
 - **Hacker News** — 상위 인기글 중 AI 관련 필터링
 - **Product Hunt** — AI 관련 신규 프로덕트
 - **GeekNews** — 한국 개발/기술 뉴스
+- **AI타임스** — 국내외 AI 뉴스 (최신 8건)
+- **OpenAI** — 공식 블로그
+- **Simon Willison** — LLM 개발자 블로그
+
+AI타임스, OpenAI, Simon Willison은 지난 실행 이후 올라온 글만 가져온다 (평일 24시간, 월요일은 주말 포함 72시간).
 
 ## How it works
 
